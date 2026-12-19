@@ -94,10 +94,18 @@
       <span class="tag-subject">{{ r.subject }}</span>
     </div>
     <p class="job-sub">
+      {% set pn = '' %}
+      {% if r.note and '岗位：' in r.note %}
+        {% set pn = r.note.split('岗位：',1)[1].strip() %}
+      {% endif %}
       {{ r.stage or '' }}{{ r.subject }}教师
       {% if r.headcount %} {{ r.headcount }}名{% endif %}
       {% if r.education %} · {{ r.education }}{% endif %}
-      {% if r.note and '岗位：' in r.note %} · {{ r.note.split('岗位：',1)[1][:38] }}{% endif %}
+      {% if pn and (r.stage or '') not in pn and r.subject not in pn %}
+        · {{ pn[:36] }}
+      {% elif pn and (r.subject in pn or (r.stage or '') in pn) and pn|length > (r.stage|length + r.subject|length + 2) %}
+        · {{ pn[(r.stage|length + r.subject|length):][:36] }}
+      {% endif %}
     </p>
     <div class="job-chips">
       {% if r.apply_end %}
