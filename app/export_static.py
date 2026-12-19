@@ -241,7 +241,7 @@ __EXTRA_CHUNKS__
         if(closed) chips += '<span class="chip">已截止 · 原截止 '+r.ae+'</span>';
         else if(d!==null && d<=3) chips += '<span class="chip red">截止：'+r.ae+' · 临近</span>';
         else chips += '<span class="chip green">截止：'+r.ae+'</span>';
-      } else chips += '<span class="chip gray">截止：详见原文</span>';
+      } else chips += '<span class="chip gray">截止：以官方公告为准</span>';
       if(r.rg) chips += '<span class="chip">'+esc(r.rg)+'</span>';
       if(r.est===1) chips += '<span class="chip">事业编制</span>';
       else if(r.est===0) chips += '<span class="chip">合同制 / 非编</span>';
