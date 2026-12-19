@@ -288,12 +288,20 @@ def extract_events(text: str) -> List[Dict[str, Any]]:
     """从句子级切片里找 报名/笔试/面试 的时间地点。"""
     events: List[Dict[str, Any]] = []
     seen = set()
-    for seg in segments(text):
+    segs = segments(text)
+    for i, seg in enumerate(segs):
         if len(seg) > 260:
             continue
         dates = DATE_RE.findall(seg)
         if not dates:
-            continue
+            # 小标题单独成行（如 “1.报名时间”），日期在下一行 → 拼起来再判
+            if len(seg) <= 20 and i + 1 < len(segs):
+                nxt = segs[i + 1]
+                if len(nxt) <= 80 and DATE_RE.search(nxt):
+                    seg = seg + " " + nxt
+                    dates = DATE_RE.findall(seg)
+            if not dates:
+                continue
         # 跳过与考试安排无关的日期句（取得资格证、毕业证、递补等）
         if EVENT_NOISE.search(seg):
             continue

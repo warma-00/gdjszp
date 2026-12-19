@@ -497,11 +497,23 @@ import re as _re
 
 
 def _pick_sentence(text: str, pat: str, limit: int = 140) -> str:
-    """从公告正文里摘一句符合条件的话（薪资待遇 / 报名方式）。"""
-    for seg in _re.split(r"[。；\n]", text or ""):
-        seg = seg.strip()
-        if 4 <= len(seg) <= 180 and _re.search(pat, seg):
-            return seg[:limit]
+    """从公告正文里摘一句符合条件的话（薪资待遇 / 报名方式）。
+
+    公告里常把小标题单独成行（如 “2.报名方式”），真正内容在下一行；
+    命中标题行时自动取下一行正文。
+    """
+    segs = [s.strip() for s in _re.split(r"[。；\n]", text or "") if s.strip()]
+    for i, seg in enumerate(segs):
+        if not (4 <= len(seg) <= 180 and _re.search(pat, seg)):
+            continue
+        # 去掉编号后的长度很短 → 当成小标题，取下一句
+        bare = _re.sub(r"^[\s\d一二三四五六七八九十（）()、.．\-—]+", "", seg)
+        if len(bare) <= 10 and i + 1 < len(segs):
+            nxt = segs[i + 1]
+            if 4 <= len(nxt) <= 180 and not _re.match(r"^[\d一二三四五六七八九十]+[、.．]", nxt):
+                return nxt[:limit]
+            continue
+        return seg[:limit]
     return ""
 
 
