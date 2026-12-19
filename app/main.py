@@ -206,6 +206,14 @@ def count_positions(**kw: Any) -> int:
     return db.scalar(sql, params)
 
 
+def sum_positions_people(**kw: Any) -> int:
+    """当前筛选条件下的招聘人数合计。"""
+    where, params = build_filters(**kw)
+    sql = POSITION_SELECT.format(where="WHERE " + where)
+    sql = "SELECT COALESCE(SUM(headcount),0) FROM (" + sql + ")"
+    return int(db.scalar(sql, params) or 0)
+
+
 def subject_summary() -> List[Dict[str, Any]]:
     """各学科汇总：岗位数、招聘人数（去重后）。"""
     rows = db.rows(
@@ -254,6 +262,7 @@ def page_index(
     filters = dict(subject=subject, region=region, stage=stage, est=est,
                    doc_type="招聘公告", keyword=q, status=status)
     total = count_positions(**filters)
+    total_people = sum_positions_people(**filters)
     pages = max(1, (total + per_page - 1) // per_page)
     if page > pages:
         page = pages
@@ -303,6 +312,7 @@ def page_index(
             "rows": rows,
             "subject_stats": stats,
             "total": total,
+            "total_people": total_people,
             "total_all": total_all,
             "page": page,
             "pages": pages,

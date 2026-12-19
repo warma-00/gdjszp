@@ -225,7 +225,8 @@ INDEX_TEMPLATE = """<!DOCTYPE html>
     var total = filtered.length, pages = Math.max(1, Math.ceil(total/PER));
     if(page > pages) page = pages;
     var slice = filtered.slice((page-1)*PER, page*PER);
-    var line = '共 <b>'+total+'</b> 个岗位';
+    var people = 0; filtered.forEach(function(r){ people += (r.hc || 0); });
+    var line = '共 <b>'+total+'</b> 个岗位 · <b>'+people+'</b> 人';
     if(curSubject) line += ' · '+esc(curSubject);
     $('resultLine').innerHTML = line;
     if(!total){ $('list').innerHTML = '<div class="empty">没有符合条件的岗位<br><span class="small">试试切换学科或重置筛选</span></div>'; $('pager').innerHTML=''; return; }
