@@ -9,6 +9,8 @@ echo.
 set /p GHUSER=GitHub username:
 set /p REPO=Repository name (e.g. gdjszp):
 echo.
+git config http.sslBackend openssl
+git config credential.helper manager
 git remote remove origin 2>nul
 git remote add origin https://github.com/%GHUSER%/%REPO%.git
 git push -u origin main
