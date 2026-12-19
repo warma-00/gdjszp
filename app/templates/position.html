@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}{{ p.school or p.unit or '岗位详情' }} · {{ p.subject }}{% endblock %}
+
+{% block hero %}
+<header class="detail-hero">
+  <a class="back" href="{{ back_url }}">← 返回岗位速查</a>
+  <h1>{{ p.school or p.unit or p.title }}{% if p.region %}，{{ p.region }}{% endif %}{% if p.is_establishment == 1 %}，事业编制{% endif %}</h1>
+  <div class="meta">
+    <span>{{ p.stage or '' }}{{ p.subject }}教师{% if p.headcount %} {{ p.headcount }} 名{% endif %}</span>
+    {% if p.published_at %}<span>发布 {{ p.published_at }}</span>{% endif %}
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+
+<div class="detail-card" style="margin-top:14px">
+  <div class="job-head" style="margin-bottom:8px">
+    <div class="job-title" style="font-size:17px">{{ p.stage or '' }}{{ p.subject }}教师{% if p.headcount %} {{ p.headcount }} 名{% endif %}</div>
+    <span class="tag-subject">{{ p.subject }}</span>
+  </div>
+  <div class="job-chips">
+    {% if p.apply_end %}
+      {% if p.days_left is not none and p.days_left < 0 %}
+        <span class="chip">已截止 · 原截止 {{ p.apply_end }}</span>
+      {% elif p.days_left is not none and p.days_left <= 3 %}
+        <span class="chip red">截止：{{ p.apply_end }} · 临近</span>
+      {% else %}
+        <span class="chip green">截止：{{ p.apply_end }}</span>
+      {% endif %}
+    {% else %}
+      <span class="chip gray">截止：详见原文</span>
+    {% endif %}
+    {% if p.region %}<span class="chip">{{ p.region }}</span>{% endif %}
+    {% if p.is_establishment == 1 %}<span class="chip">事业编制</span>
+    {% elif p.is_establishment == 0 %}<span class="chip">合同制 / 非编</span>{% endif %}
+    {% if p.source_id == 'offcn_jszp' %}<span class="chip gray">转载</span>{% endif %}
+  </div>
+
+  <div class="section-sep"></div>
+
+  <h2>岗位</h2>
+  <div class="val">
+    {{ p.stage or '' }}{{ p.subject }}教师{% if p.headcount %} {{ p.headcount }} 名{% endif %}
+    {% if p.note and '岗位：' in p.note %}<br><span class="muted small">{{ p.note.split('岗位：',1)[1] }}</span>{% endif %}
+  </div>
+
+  <h2>核心要求</h2>
+  <div class="val">
+    {% if p.education %}<div><b>学历：</b>{{ p.education }}</div>{% endif %}
+    {% if p.major %}<div><b>专业：</b>{{ p.major }}</div>{% endif %}
+    {% if p.age %}<div><b>年龄：</b>{{ p.age }}</div>{% endif %}
+    {% if p.cert %}<div><b>资格：</b>{{ p.cert }}</div>{% endif %}
+    {% if not p.education and not p.major and not p.age and not p.cert %}
+      <span class="muted">详见官方原文</span>
+    {% endif %}
+  </div>
+
+  <h2>薪资待遇</h2>
+  <div class="val">{{ p.salary or '详见官方原文' }}</div>
+
+  <h2>报名方式</h2>
+  <div class="kv-box">{{ p.signup or '详见官方原文' }}</div>
+
+  <h2>截止日期</h2>
+  <div class="val">
+    {% if p.apply_end %}
+      {{ p.apply_end }}
+      {% if p.days_left is not none %}
+        {% if p.days_left < 0 %}（已截止）
+        {% elif p.days_left == 0 %}（今天截止）
+        {% else %}（还剩 {{ p.days_left }} 天）{% endif %}
+      {% endif %}
+      {% if p.apply_start %}<br><span class="muted small">报名开始：{{ p.apply_start }}</span>{% endif %}
+    {% else %}详见官方原文{% endif %}
+    {% if p.written_date %}<br><span class="muted small">笔试：{{ p.written_date }}{% if p.written_place %} · {{ p.written_place }}{% endif %}</span>{% endif %}
+  </div>
+
+  <h2>岗位属性</h2>
+  <div class="val">
+    {% if p.is_establishment == 1 %}事业编制{% elif p.is_establishment == 0 %}合同制 / 非编{% else %}编制性质未标注{% endif %}
+    · 状态：{% if p.days_left is not none and p.days_left < 0 %}已截止{% else %}在招{% endif %}
+    {% if p.ann_headcount and not p.headcount %}<br><span class="muted small">该公告共招 {{ p.ann_headcount }} 人</span>{% endif %}
+  </div>
+
+  <h2>信息来源</h2>
+  <div class="val">
+    <a href="/announcement/{{ p.ann_id }}">{{ p.title[:60] }}{% if p.title|length > 60 %}…{% endif %}</a>
+  </div>
+  <h2>信息入口</h2>
+  <div class="kv-box">{{ p.url }}</div>
+  <div style="margin-top:12px">
+    <a class="btn" href="{{ p.url }}" target="_blank" rel="noopener">打开官方原文 ↗</a>
+  </div>
+</div>
+
+{% if events %}
+<div class="detail-card">
+  <h2 style="font-size:12.5px;color:var(--text-3);margin:0 0 8px">时间节点</h2>
+  <div class="tbl-scroll">
+    <table>
+      <thead><tr><th>环节</th><th>开始</th><th>结束</th><th>地点</th></tr></thead>
+      <tbody>
+        {% for e in events %}
+        <tr>
+          <td class="nowrap"><span class="chip {{ 'red' if e.kind=='笔试' else ('green' if e.kind=='报名' else '') }}">{{ e.kind }}</span></td>
+          <td class="nowrap">{{ e.start_date or '—' }}</td>
+          <td class="nowrap">{{ e.end_date or '—' }}</td>
+          <td class="small">{{ e.place or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

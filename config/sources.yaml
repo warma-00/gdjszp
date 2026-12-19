@@ -1,0 +1,100 @@
+# 广东教师招聘数据源配置（P1：广深莞佛做细，其他后续加）
+#
+# href_pattern: 列表页中"详情页"链接的正则。广东政务站基本统一用 /content/post_NNNNN.html，
+#               所以这套配置可以直接复用到大部分站点，站点改版时只改这个文件，不用动代码。
+# pages:       首次抓取翻几页；增量抓取只抓第 1 页，遇到已入库 URL 即停止。
+# needs_js:    需要浏览器渲染的站（Playwright），P2 再实现，先占位。
+
+defaults:
+  href_pattern: '/content/post_\d+\.html'
+  pages: 1
+  enabled: true
+
+sources:
+
+  - id: gd_hrss
+    name: 广东省人社厅 · 事业单位公开招聘
+    region: 广东省
+    url: https://hrss.gd.gov.cn/zwgk/sydwzp/zpgg/index.html
+    pages: 3
+
+  - id: gz_jyj_zsks
+    name: 广州市教育局 · 招考信息
+    region: 广州市
+    url: https://jyj.gz.gov.cn/yw/zsks/index.html
+
+  - id: gz_jyj_wsgs
+    name: 广州市教育局 · 公示公告
+    region: 广州市
+    url: https://jyj.gz.gov.cn/yw/wsgs/index.html
+
+  - id: gz_zkw
+    name: 广州招考网
+    region: 广州市
+    url: https://gzzk.gz.gov.cn/
+
+  - id: sz_rsxx
+    name: 深圳市教育局 · 人员招聘
+    region: 深圳市
+    url: https://szeb.sz.gov.cn/home/xxgk/flzy/rsxx2/ryzp/index.html
+
+  - id: sz_ksfw
+    name: 深圳市教育局 · 考试服务
+    region: 深圳市
+    url: https://szeb.sz.gov.cn/home/jyfw/ksfw/index.html
+    enabled: false   # 栏目页是 JS 空壳（异步加载），P2 走 Playwright/接口
+
+  - id: dg_ksxx
+    name: 东莞市教育局 · 考试信息
+    region: 东莞市
+    url: https://edu.dg.gov.cn/flfw/ksxx/index.html
+
+  - id: dg_jsgl
+    name: 东莞市教育局 · 教师管理/人事信息
+    region: 东莞市
+    url: https://edu.dg.gov.cn/flfw/jsgl/rsxx/index.html
+
+  - id: dg_gsgg
+    name: 东莞市教育局 · 公示公告
+    region: 东莞市
+    url: https://edu.dg.gov.cn/jyzx/gsgg/index.html
+
+  - id: fs_rsxx
+    name: 佛山市人民政府 · 招聘信息
+    region: 佛山市
+    url: https://www.foshan.gov.cn/zwgk/rsxx/zpxx/index.html
+
+  - id: gd_rsks
+    name: 广东省人事考试局
+    region: 广东省
+    url: http://rsks.gd.gov.cn/
+    enabled: false   # https 握手异常，P2 单独处理
+
+  # ---------------- 考编资讯网站（转载源） ----------------
+  # 这些站转载官方公告，发布往往比官网快，用来补漏。
+  # 中公 robots 未禁 /html/ 路径，只禁带查询参数，所以只抓静态列表页。
+  # 内容仍以官方原文为准，页面上会标「转载」。
+  - id: offcn_jszp
+    name: 中公教育 · 广东教师招聘公告
+    region: 广东省
+    url: https://gd.offcn.com/html/jiaoshi/zhaokaoxinxi/zpgg/
+    href_pattern: '/html/\d{4}/\d{2}/\d+\.html'
+    page_pattern: '{n}.html'
+    pages: 6
+    aggregator: true
+
+  - id: huatu_jsks
+    name: 华图教育 · 广东教师招聘
+    region: 广东省
+    url: https://gd.huatu.com/jsks/
+    href_pattern: '/jsks/\d{4}/\d{4}/\d+\.html'
+    pages: 1
+    aggregator: true
+
+  # 广东教师招聘网（全国教师招聘网广东站）：文章页常带 xlsx 岗位表，能解析出学科/人数
+  - id: jrzhufu
+    name: 广东教师招聘网
+    region: 广东省
+    url: http://www.jrzhufu.com/news/news_4.html
+    href_pattern: '/article/\d+\.html'
+    pages: 1

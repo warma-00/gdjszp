@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}数据源{% endblock %}
+
+{% block content %}
+
+<div class="card">
+  <h2 class="card-title">数据源健康</h2>
+  <p class="small muted" style="margin:-6px 0 12px">政务站改版会导致某个源失效，这里能看到每个源最近抓取时间和错误原因。</p>
+  {% for s in rows %}
+  <div style="padding:11px 0;border-bottom:1px solid var(--line-2);display:flex;gap:10px;align-items:flex-start">
+    <div style="flex:1;min-width:0">
+      <div style="font-size:14px;font-weight:600">{{ s.name }}</div>
+      <div class="small muted" style="margin-top:2px">
+        {{ s.region or '—' }} · 公告 {{ s.ann_count }} 条
+        {% if s.last_ok_at %} · 最近成功 {{ s.last_ok_at[:16] }}{% endif %}
+      </div>
+      {% if s.last_error %}<div class="small" style="color:var(--red);margin-top:2px">{{ s.last_error[:80] }}</div>{% endif %}
+    </div>
+    <div style="flex-shrink:0;text-align:right">
+      {% if not s.enabled %}<span class="chip gray">停用</span>
+      {% elif s.last_error %}<span class="chip red">异常</span>
+      {% elif s.last_ok_at %}<span class="chip green">正常</span>
+      {% else %}<span class="chip gray">未运行</span>{% endif %}
+      <div style="margin-top:5px"><a class="small" href="{{ s.url }}" target="_blank" rel="noopener">栏目 ↗</a></div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="card">
+  <h2 class="card-title">最近抓取日志</h2>
+  {% for l in logs %}
+  <div style="padding:9px 0;border-bottom:1px solid var(--line-2);font-size:13px">
+    <span class="muted">{{ (l.finished_at or l.started_at or '')[:16] }}</span>
+    · <strong>{{ l.source_id }}</strong>
+    <span class="chip {{ 'red' if l.err_count else 'green' }}">{{ '失败' if l.err_count else '成功' }}</span>
+    新增 {{ l.new_count }} 条
+    {% if l.message %}<div class="small muted">{{ l.message[:100] }}</div>{% endif %}
+  </div>
+  {% else %}
+  <div class="small muted">暂无日志</div>
+  {% endfor %}
+</div>
+
+{% endblock %}

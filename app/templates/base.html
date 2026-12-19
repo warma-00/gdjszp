@@ -1,0 +1,74 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d8f60">
+  <title>{% block title %}广东教师招聘 · 岗位速查{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css?v=34">
+</head>
+<body>
+<div class="app">
+  {% block hero %}
+  <header class="hero">
+    <div class="hero-inner">
+      <h1><span class="logo">粤</span>{% block hero_title %}广东教师招聘 · 岗位速查{% endblock %}</h1>
+      <p>{% block hero_desc %}按学科、城市、学段筛选教师岗位，点开卡片查看详情。收录广东全省中小学、幼儿园、中职及高校的<strong>教师岗位</strong>（全学科），博士后、辅导员、行政教辅已全部筛除。只展示 2026 年下半年起的公告，已截止岗位仅作留存查阅，报名以原始公告为准。{% endblock %}</p>
+      <div class="hero-pill">{% block hero_pill %}岗位 {{ g_pos }} · 公告 {{ g_ann }}{% endblock %}</div>
+      <nav class="hero-nav">
+        <a href="/" class="{{ 'on' if active=='positions' }}">岗位</a>
+        <a href="/announcements" class="{{ 'on' if active=='announcements' }}">公告</a>
+        <a href="/calendar" class="{{ 'on' if active=='calendar' }}">日历</a>
+        <a href="/ingest" class="{{ 'on' if active=='ingest' }}">收录</a>
+        <a href="/sources" class="{{ 'on' if active=='sources' }}">数据源</a>
+      </nav>
+    </div>
+  </header>
+  {% endblock %}
+
+  <div class="theme-bar" aria-label="切换配色">
+    <span class="tb-label">配色</span>
+    <button type="button" class="tdot" data-theme="green" title="雾绿" aria-label="雾绿"></button>
+    <button type="button" class="tdot" data-theme="blue" title="雾蓝" aria-label="雾蓝"></button>
+    <button type="button" class="tdot" data-theme="violet" title="藕紫" aria-label="藕紫"></button>
+    <button type="button" class="tdot" data-theme="orange" title="陶土" aria-label="陶土"></button>
+    <button type="button" class="tdot" data-theme="rose" title="豆沙" aria-label="豆沙"></button>
+    <button type="button" class="tdot" data-theme="slate" title="燕麦" aria-label="燕麦"></button>
+  </div>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    数据来自广东省人社厅及各市教育局公开发布的招聘公告，机器自动抽取，<strong>可能存在误差，请以官方原文为准</strong>。<br>
+    每隔一天上午 9:00 更新一次 · 仅用于个人备考信息汇总
+  </footer>
+</div>
+
+<script>
+(function(){
+  var KEY = 'gdjszp-theme';
+  var root = document.documentElement;
+  var saved = localStorage.getItem(KEY);
+  if (saved) root.setAttribute('data-theme', saved);
+  function mark(){
+    var cur = root.getAttribute('data-theme') || 'green';
+    document.querySelectorAll('.tdot').forEach(function(b){
+      b.classList.toggle('on', b.getAttribute('data-theme') === cur);
+    });
+  }
+  document.querySelectorAll('.tdot').forEach(function(b){
+    b.addEventListener('click', function(){
+      var t = b.getAttribute('data-theme');
+      if (t === 'green') root.removeAttribute('data-theme');
+      else root.setAttribute('data-theme', t);
+      localStorage.setItem(KEY, t);
+      mark();
+    });
+  });
+  mark();
+})();
+</script>
+</body>
+</html>

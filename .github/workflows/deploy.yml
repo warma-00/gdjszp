@@ -1,0 +1,54 @@
+name: Update data and deploy GitHub Pages
+
+on:
+  # 每隔一天跑一次（UTC 01:07 = 北京时间 09:07）
+  schedule:
+    - cron: "7 1 */2 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install fastapi uvicorn httpx beautifulsoup4 lxml pyyaml jinja2 apscheduler openpyxl xlrd
+
+      - name: Collect new announcements (best effort)
+        continue-on-error: true
+        run: |
+          python -m app.collector || true
+          python -m app.attach_run || true
+
+      - name: Export static site
+        run: python -m app.export_static
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

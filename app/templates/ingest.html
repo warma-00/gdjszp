@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}线索收录{% endblock %}
+
+{% block content %}
+
+<div class="notice info">
+  <strong>小红书为什么不自动抓：</strong>它的 robots.txt 对通用爬虫是全站禁止，后台轮询会被风控封号，笔记里还常有个人信息。
+  所以改成你主动收录：看到有用的帖子，把链接或正文粘进来，系统只处理你提供的这一条。
+</div>
+
+<div class="card">
+  <h2 class="card-title">收录一条线索</h2>
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <input class="search" type="text" id="leadUrl" placeholder="粘贴链接：小红书笔记 / xhslink 短链 / 公众号文章">
+    <textarea id="leadText" rows="5"
+      placeholder="或者直接粘贴正文（链接抓不到内容时，把帖子文字复制进来）
+例：惠州惠城区2027年招聘编制教师112人，物理8人、化学6人、音乐5人，报名12月8日至14日"></textarea>
+    <div style="display:flex;gap:10px;align-items:center">
+      <button class="btn" id="leadBtn">解析并收录</button>
+      <span id="leadMsg" class="small muted"></span>
+    </div>
+  </div>
+</div>
+
+<div class="card" id="resultCard" style="display:none">
+  <h2 class="card-title">解析结果</h2>
+  <div id="resultBody"></div>
+</div>
+
+<div class="card">
+  <h2 class="card-title">已收录线索</h2>
+  {% for l in leads %}
+  <div style="padding:10px 0;border-bottom:1px solid var(--line-2)">
+    <div style="font-size:14px;font-weight:600"><span class="chip amber" style="margin-right:4px">线索</span><a href="/announcement/{{ l.id }}" style="color:var(--text)">{{ l.title }}</a></div>
+    <div class="small muted" style="margin-top:2px">{{ l.region or '地区未识别' }}</div>
+  </div>
+  {% else %}
+  <div class="small muted">还没有收录任何线索</div>
+  {% endfor %}
+</div>
+
+<script>
+const btn = document.getElementById('leadBtn');
+const msg = document.getElementById('leadMsg');
+btn.addEventListener('click', async () => {
+  const url = document.getElementById('leadUrl').value.trim();
+  const text = document.getElementById('leadText').value.trim();
+  if (!url && !text) { msg.textContent = '请至少填链接或正文'; return; }
+  btn.disabled = true; msg.textContent = '解析中…';
+  try {
+    const r = await fetch('/api/ingest', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({url, text})
+    });
+    const d = await r.json();
+    if (!d.ok) { msg.textContent = d.error || '解析失败'; btn.disabled = false; return; }
+    msg.textContent = d.warn || '已收录';
+    document.getElementById('resultCard').style.display = 'block';
+    let h = '<table><tbody>';
+    h += `<tr><th style="width:74px">标题</th><td>${esc(d.title || '—')}</td></tr>`;
+    h += `<tr><th>地区</th><td>${esc(d.region || '未识别')}</td></tr>`;
+    h += `<tr><th>学科</th><td>${(d.subjects && d.subjects.length) ? d.subjects.map(esc).join('、') : '未识别'}</td></tr>`;
+    h += `<tr><th>学段</th><td>${esc(d.stage || '未识别')}</td></tr>`;
+    h += `<tr><th>人数</th><td>${d.headcount || '未识别'}</td></tr>`;
+    if (d.matched_official && d.matched_official.length) {
+      h += `<tr><th>官方已确认</th><td>` + d.matched_official.map(o =>
+        `<a href="/announcement/${o.id}">${esc(o.title.slice(0, 36))}</a>`).join('<br>') + '</td></tr>';
+    } else {
+      h += `<tr><th>官方公告</th><td class="muted">暂未匹配到对应官方公告</td></tr>`;
+    }
+    h += '</tbody></table>';
+    document.getElementById('resultBody').innerHTML = h;
+    document.getElementById('leadUrl').value = '';
+    document.getElementById('leadText').value = '';
+  } catch (e) { msg.textContent = '请求失败：' + e; }
+  btn.disabled = false;
+});
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+</script>
+
+{% endblock %}

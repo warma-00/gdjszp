@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}考试日历{% endblock %}
+
+{% block content %}
+
+{% if conflicts %}
+<div class="notice red">
+  <strong>同日冲突提醒：</strong>
+  {% for c in conflicts %}
+    {{ c.date }} 有 {{ c.list|length }} 场笔试（{% for i in c.list %}{{ i.title[:16] }}{% if not loop.last %} / {% endif %}{% endfor %}）{% if not loop.last %}；{% endif %}
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="card">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap">
+    <a class="btn ghost" href="/calendar?ym={{ prev_ym }}">← 上月</a>
+    <strong style="font-size:16px">{{ year }} 年 {{ month }} 月</strong>
+    <a class="btn ghost" href="/calendar?ym={{ next_ym }}">下月 →</a>
+    <span class="small muted" style="margin-left:auto">本月 {{ event_count }} 个节点</span>
+  </div>
+
+  <div class="cal-wrap">
+    <div class="cal">
+      {% for w in ['一','二','三','四','五','六','日'] %}
+        <div class="hd">周{{ w }}</div>
+      {% endfor %}
+      {% for c in cells %}
+        {% if c.empty %}
+          <div class="cell empty"></div>
+        {% else %}
+          <div class="cell {{ 'today' if c.is_today }}">
+            <div class="d">{{ c.day }}{% if c.is_today %} · 今天{% endif %}</div>
+            {% for e in c.events %}
+              <a class="ev {{ e.kind }}" href="/announcement/{{ e.ann_id }}"
+                 title="{{ e.kind }} · {{ e.title }}">{{ e.kind }}·{{ e.title[:10] }}</a>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<p class="small muted" style="padding:0 4px">
+  日历依据公告正文中抽取的时间节点生成，可能遗漏或误判。报名/笔试的准确时间与地点请以官方原文和准考证为准。
+</p>
+
+{% endblock %}

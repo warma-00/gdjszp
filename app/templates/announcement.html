@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}{{ ann.title[:40] }}{% endblock %}
+
+{% block hero %}
+<header class="detail-hero">
+  <a class="back" href="/">← 返回岗位速查</a>
+  <h1>{{ ann.title }}</h1>
+  <div class="meta">
+    <span>{{ ann.region or '—' }}</span>
+    {% if ann.unit %}<span>{{ ann.unit }}</span>{% endif %}
+    <span>发布 {{ ann.published_at or '未标注' }}</span>
+    {% if ann.headcount %}<span>招 {{ ann.headcount }} 人</span>{% endif %}
+    <a href="{{ ann.url }}" target="_blank" rel="noopener">官方原文 ↗</a>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+
+{# ---------- 岗位卡片（每个岗位一块） ---------- #}
+{% if positions %}
+<div class="detail-card" style="margin-top:14px">
+  <h2 style="margin-bottom:10px">岗位明细（{{ positions|length }}）</h2>
+  {% for p in positions %}
+  <div id="p{{ p.id }}" style="padding:12px 0;{% if not loop.last %}border-bottom:1px solid var(--line);{% endif %}">
+    <div class="job-head">
+      <div class="job-title"><a href="/position/{{ p.id }}?from={{ ('/announcement/' ~ ann.id)|urlencode }}">{{ p.school or ann.unit or '—' }}</a></div>
+      <span class="tag-subject">{{ p.subject }}</span>
+    </div>
+    <p class="job-sub">
+      {{ p.stage or '' }}{{ p.subject }}教师
+      {% if p.headcount %} {{ p.headcount }}名{% endif %}
+      {% if p.note and '岗位：' in p.note %} · {{ p.note.split('岗位：',1)[1][:60] }}{% endif %}
+    </p>
+    <div class="job-chips">
+      {% if p.region %}<span class="chip">{{ p.region }}</span>{% endif %}
+      {% if p.education %}<span class="chip">{{ p.education }}</span>{% endif %}
+      {% if p.age %}<span class="chip">{{ p.age }}</span>{% endif %}
+      {% if p.cert %}<span class="chip">{{ p.cert }}</span>{% endif %}
+      {% if ann.is_establishment == 1 %}<span class="chip green">事业编制</span>
+      {% elif ann.is_establishment == 0 %}<span class="chip">合同制 / 非编</span>{% endif %}
+    </div>
+    {% if p.major %}
+    <div class="kv-box" style="margin-top:10px"><b>专业要求：</b>{{ p.major }}</div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{# ---------- 时间节点 ---------- #}
+{% if events %}
+<div class="detail-card">
+  <h2>报名与考试</h2>
+  <div class="tbl-scroll">
+    <table>
+      <thead><tr><th>环节</th><th>开始</th><th>结束</th><th>地点</th></tr></thead>
+      <tbody>
+        {% for e in events %}
+        <tr>
+          <td class="nowrap"><span class="chip {{ 'red' if e.kind=='笔试' else ('green' if e.kind=='报名' else '') }}">{{ e.kind }}</span></td>
+          <td class="nowrap">{{ e.start_date or '—' }}</td>
+          <td class="nowrap">{{ e.end_date or '—' }}</td>
+          <td class="small">{{ e.place or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+{# ---------- 附件 ---------- #}
+{% if attachments %}
+<div class="detail-card">
+  <h2>附件</h2>
+  {% for f in attachments %}
+  <div style="padding:7px 0;border-bottom:1px solid var(--line-2);font-size:13.5px">
+    <span class="chip" style="margin-right:6px">{{ f.ftype }}</span>
+    <a href="{{ f.url }}" target="_blank" rel="noopener">{{ f.filename }}</a>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{# ---------- 公告正文 ---------- #}
+<div class="detail-card">
+  <h2>公告正文（机器抽取）</h2>
+  <div class="kv-box" style="max-height:56vh;overflow:auto;white-space:pre-wrap;user-select:text">{{ ann.body }}</div>
+</div>
+
+{% if changes %}
+<div class="notice">该公告有变更记录：{% for c in changes %}{{ c.kind }}（{{ c.created_at }}）{% if not loop.last %}；{% endif %}{% endfor %}</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}看板 · 广东教师招聘信息集成{% endblock %}
+{% block content %}
+
+<h1>看板</h1>
+<p class="sub">广东省教师编制招聘信息聚合 · 数据每约 2 小时增量更新 · {{ today }}</p>
+
+<div class="stats">
+  <div class="stat"><div class="n">{{ stats.ann_teacher }}</div><div class="l">教师类招聘公告</div></div>
+  <div class="stat"><div class="n">{{ stats.ann_recruit }}</div><div class="l">招聘公告总数</div></div>
+  <div class="stat"><div class="n">{{ stats.pos_total }}</div><div class="l">可检索岗位行</div></div>
+  <div class="stat"><div class="n">{{ stats.est_count }}</div><div class="l">明确编制内</div></div>
+  <div class="stat"><div class="n">{{ stats.new_7d }}</div><div class="l">近 7 天新发布</div></div>
+  <div class="stat"><div class="n">{{ stats.source_ok }}/{{ stats.source_all }}</div><div class="l">数据源正常</div></div>
+</div>
+
+{% if stats.pos_total == 0 %}
+<div class="notice info">
+  岗位行还需要附件岗位表解析（P2）才能填满。当前阶段先按公告级识别学科，人数与要求见公告原文与附件。
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>分学科招聘情况</h2>
+  <p class="small muted" style="margin:-6px 0 12px">标签上是该学科已解析出的招聘人数，鼠标悬停可看公告数与岗位数。点击进入检索。</p>
+  <div class="chips">
+    {% for s in subject_stats %}
+      <a class="chip {{ 'zero' if s.post_count==0 }}" href="/positions?subject={{ s.subject }}"
+         title="{{ s.ann_count }} 条公告，{{ s.post_count }} 个岗位">
+        {{ s.subject }}
+        {% if s.total_people %}<span class="c">{{ s.total_people }}人</span>{% else %}<span class="c">0</span>{% endif %}
+      </a>
+    {% endfor %}
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1.35fr 1fr;gap:16px;align-items:start">
+  <div class="card pad0">
+    <div style="padding:16px 18px 10px"><h2 style="margin:0">最新招聘公告</h2></div>
+    <div class="list">
+      {% for a in latest %}
+      <div class="item">
+        <div class="meta">{{ a.published_at or '—' }}</div>
+        <div style="flex:1;min-width:0">
+          <div>
+            {% if a.is_new %}<span class="tag new">新</span>{% endif %}
+            {% if a.is_establishment==1 %}<span class="tag est">编制</span>
+            {% elif a.is_establishment==0 %}<span class="tag nonest">非编</span>{% endif %}
+            <a href="/announcement/{{ a.id }}">{{ a.title }}</a>
+          </div>
+          <div class="small muted" style="margin-top:2px">
+            {{ a.region or '—' }}
+            {% if a.unit %} · {{ a.unit }}{% endif %}
+            {% if a.headcount %} · 招 {{ a.headcount }} 人{% endif %}
+            {% if a.doc_type != '招聘公告' %} · <span class="tag warn">{{ a.doc_type }}</span>{% endif %}
+          </div>
+        </div>
+      </div>
+      {% else %}
+      <div class="empty">还没有数据。先运行一次采集：<code>uv run python -m app.collector</code></div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card pad0">
+    <div style="padding:16px 18px 10px"><h2 style="margin:0">近期考试节点</h2></div>
+    <div class="list">
+      {% for e in upcoming %}
+      <div class="item">
+        <div class="meta">{{ e.start_date }}</div>
+        <div style="flex:1;min-width:0">
+          <div>
+            <span class="tag {{ 'warn' if e.kind=='笔试' else '' }}">{{ e.kind }}</span>
+            <a href="/announcement/{{ e.ann_id }}">{{ e.title[:34] }}{% if e.title|length > 34 %}…{% endif %}</a>
+          </div>
+          <div class="small muted" style="margin-top:2px">
+            {{ e.region or '—' }}
+            {% if e.days_left is not none %}
+              {% if e.days_left < 0 %} · 已过
+              {% elif e.days_left == 0 %} · <span class="days urgent">今天</span>
+              {% elif e.days_left <= 3 %} · <span class="days urgent">还剩 {{ e.days_left }} 天</span>
+              {% else %} · 还剩 {{ e.days_left }} 天{% endif %}
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% else %}
+      <div class="empty">暂无未来考试节点</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+{% endblock %}

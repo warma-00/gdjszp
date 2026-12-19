@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% block title %}广东教师招聘 · 岗位速查{% endblock %}
+
+{% block content %}
+
+{# ---------- 筛选卡片 ---------- #}
+<form class="card" method="get" action="/" id="filterForm">
+  <h2 class="card-title">筛选条件</h2>
+
+  <input class="search" type="text" name="q" value="{{ f.q }}"
+         placeholder="搜索单位 / 专业 / 岗位关键词">
+
+  <div class="field-label">学科方向</div>
+  <div class="chips">
+    <a class="chip-btn {{ 'on' if not f.subject }}"
+       href="/?region={{ f.region }}&stage={{ f.stage }}&est={{ f.est }}&status={{ f.status }}&q={{ f.q }}">全部</a>
+    {% for s in subject_stats %}
+      <a class="chip-btn {{ 'on' if f.subject==s.subject }}"
+         href="/?subject={{ s.subject }}&region={{ f.region }}&stage={{ f.stage }}&est={{ f.est }}&status={{ f.status }}&q={{ f.q }}">
+        {{ s.subject }}
+      </a>
+    {% endfor %}
+  </div>
+
+  {% if not f.subject %}
+  <div class="subj-counts">
+    <span class="sc-label">各科人数</span>
+    {% for s in subject_stats if s.total_people %}
+      <span class="sc">{{ s.subject }}<b>{{ s.total_people }}</b></span>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="filters-grid">
+    <div>
+      <div class="field-label">城市</div>
+      <select class="select" name="region">
+        <option value="">全部城市</option>
+        {% for r in regions %}
+          <option value="{{ r }}" {{ 'selected' if f.region==r }}>{{ r }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <div class="field-label">学段</div>
+      <select class="select" name="stage">
+        <option value="">全部学段</option>
+        {% for st in stages %}
+          <option value="{{ st }}" {{ 'selected' if f.stage==st }}>{{ st }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <div class="field-label">编制属性</div>
+      <select class="select" name="est">
+        <option value="">全部属性</option>
+        <option value="1" {{ 'selected' if f.est=='1' }}>事业编制</option>
+        <option value="0" {{ 'selected' if f.est=='0' }}>非编 / 合同制</option>
+      </select>
+    </div>
+    <div>
+      <div class="field-label">状态</div>
+      <select class="select" name="status">
+        <option value="" {{ 'selected' if not f.status }}>全部状态（默认）</option>
+        <option value="open" {{ 'selected' if f.status=='open' }}>在招（可报名）</option>
+        <option value="closed" {{ 'selected' if f.status=='closed' }}>已截止</option>
+      </select>
+    </div>
+  </div>
+
+  <input type="hidden" name="subject" value="{{ f.subject }}">
+  <div class="btn-row">
+    <button class="btn-reset" type="submit">应用筛选</button>
+    <a class="btn-reset" href="/">重置筛选</a>
+  </div>
+</form>
+
+{# ---------- 结果计数 ---------- #}
+<div class="result-line">
+  共 <b>{{ total }}</b> 个岗位
+  {% if f.subject %} · {{ f.subject }}{% endif %}
+  {% if f.region %} · {{ f.region }}{% endif %}
+  {% if f.stage %} · {{ f.stage }}{% endif %}
+</div>
+
+{# ---------- 岗位卡片 ---------- #}
+{% if rows %}
+<div class="job-list">
+  {% for r in rows %}
+  {% set closed = r.days_left is not none and r.days_left < 0 %}
+  <a class="job-card {{ 'over' if closed }}" href="/position/{{ r.id }}?from={{ list_url|urlencode }}" data-scroll-key="{{ list_url }}">
+    <div class="job-head">
+      <div class="job-title">{{ r.school or r.unit or r.title }}</div>
+      <span class="tag-subject">{{ r.subject }}</span>
+    </div>
+    <p class="job-sub">
+      {{ r.stage or '' }}{{ r.subject }}教师
+      {% if r.headcount %} {{ r.headcount }}名{% endif %}
+      {% if r.education %} · {{ r.education }}{% endif %}
+      {% if r.note and '岗位：' in r.note %} · {{ r.note.split('岗位：',1)[1][:38] }}{% endif %}
+    </p>
+    <div class="job-chips">
+      {% if r.apply_end %}
+        {% if closed %}
+          <span class="chip">已截止 · 原截止 {{ r.apply_end }}</span>
+        {% elif r.days_left is not none and r.days_left <= 3 %}
+          <span class="chip red">截止：{{ r.apply_end }} · 临近</span>
+        {% else %}
+          <span class="chip green">截止：{{ r.apply_end }}</span>
+        {% endif %}
+      {% else %}
+        <span class="chip gray">截止：详见原文</span>
+      {% endif %}
+      {% if r.region %}<span class="chip">{{ r.region }}</span>{% endif %}
+      {% if r.is_establishment == 1 %}<span class="chip">事业编制</span>
+      {% elif r.is_establishment == 0 %}<span class="chip">合同制 / 非编</span>{% endif %}
+      {% if r.source_id == 'offcn_jszp' %}<span class="chip gray">转载</span>{% endif %}
+    </div>
+  </a>
+  {% endfor %}
+</div>
+
+{% if pages > 1 %}
+<div class="pager">
+  {% if page > 1 %}
+    <a class="btn ghost" href="/?subject={{ f.subject }}&region={{ f.region }}&stage={{ f.stage }}&est={{ f.est }}&status={{ f.status }}&q={{ f.q }}&page={{ page - 1 }}">上一页</a>
+  {% endif %}
+  <span>{{ page }} / {{ pages }}</span>
+  {% if page < pages %}
+    <a class="btn ghost" href="/?subject={{ f.subject }}&region={{ f.region }}&stage={{ f.stage }}&est={{ f.est }}&status={{ f.status }}&q={{ f.q }}&page={{ page + 1 }}">下一页</a>
+  {% endif %}
+</div>
+{% endif %}
+
+{% else %}
+<div class="empty">
+  没有符合条件的岗位<br>
+  <span class="small">试试切换学科或重置筛选</span>
+</div>
+{% endif %}
+
+{# ---------- 未标注学科的招聘公告 ---------- #}
+{% if unclassified %}
+<div class="card" style="margin-top:18px">
+  <h2 class="card-title">还有 {{ unclassified_total }} 条教师招聘正在报名中</h2>
+  <p class="small muted" style="margin:-6px 0 12px">
+    这些公告确实在招教师，但岗位表里未拆分出物理 / 化学 / 音乐舞蹈明细（或转载未附岗位表），点开原文查看。
+  </p>
+  {% for u in unclassified %}
+  <div style="padding:10px 0;border-bottom:1px solid var(--line-2)">
+    <div style="font-size:14px;font-weight:600;line-height:1.5">
+      <a href="/announcement/{{ u.id }}" style="color:var(--text)">{{ u.title }}</a>
+    </div>
+    <div class="small muted" style="margin-top:3px">
+      {{ u.region or '—' }}
+      {% if u.headcount %} · 招 {{ u.headcount }} 人{% endif %}
+      {% if u.apply_end %} · 截止 {{ u.apply_end }}{% endif %}
+      · <a href="{{ u.url }}" target="_blank" rel="noopener">原文 ↗</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{# 从详情返回时恢复滚动位置 #}
+<script>
+(function(){
+  var key = 'scroll:{{ list_url }}';
+  var saved = sessionStorage.getItem(key);
+  if (saved) { window.scrollTo(0, parseInt(saved, 10) || 0); }
+  document.querySelectorAll('.job-card').forEach(function(a){
+    a.addEventListener('click', function(){
+      sessionStorage.setItem(key, window.scrollY);
+    });
+  });
+})();
+</script>
+
+{% endblock %}
