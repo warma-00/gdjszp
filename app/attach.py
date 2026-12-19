@@ -412,7 +412,9 @@ def apply_to_db(ann_id: int, rows: List[Dict[str, Any]]) -> int:
                 (
                     ann_id, r.get("region", ""), r["subject"], r["stage"], r["school"], r["headcount"],
                     r["education"], r["major"], r["age"], r["cert"],
-                    (r.get("note") or "") + ((" 岗位：" + r["post_name"]) if r.get("post_name") else ""),
+                    (r.get("note") or "")
+                    + ((" 岗位：" + r["post_name"]) if r.get("post_name") else "")
+                    + (("（岗位编码 " + r["code"] + "）") if r.get("code") else ""),
                     r.get("confidence", 0.8),
                 ),
             )

@@ -93,7 +93,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                     rows = []
 
                 for r in rows:
-                    key = (r["subject"], r["stage"], r["school"], r["headcount"], r["post_name"])
+                    key = (r["subject"], r["stage"], r["school"], r["headcount"], r["post_name"], r.get("code", ""))
                     if key in seen:
                         continue
                     seen.add(key)
