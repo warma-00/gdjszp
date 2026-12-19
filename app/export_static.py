@@ -161,9 +161,12 @@ INDEX_TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <script id="data" type="application/json">__DATA__</script>
+__EXTRA_CHUNKS__
 <script>
 (function(){
-  var DATA = JSON.parse(document.getElementById('data').textContent).filter(function(r){ return r.s; });
+  // 数据分片合并：先取内嵌的第一片，再合并后台加载的各片
+  var DATA = (window.GDJSZP_DATA || []).slice();
+  DATA = DATA.concat(JSON.parse(document.getElementById('data').textContent)).filter(function(r){ return r.s; });
   var PER = 30, page = 1, filtered = DATA;
   var $ = function(id){ return document.getElementById(id); };
 
@@ -297,14 +300,37 @@ def main() -> int:
 
     # 1) 首页（前端 JS 筛选）
     data = build_index_data()
+    # 数据分片：每片 600 条，写入 dist/data/chunk_N.js，首页只内嵌第一片
+    chunk_size = 600
+    chunks = [data[i:i + chunk_size] for i in range(0, len(data), chunk_size)]
+    chunk_files = []
+    (DIST / "data").mkdir()
+    for ci, chunk in enumerate(chunks):
+        fname = "data/chunk_%d.js" % ci
+        (DIST / fname).write_text(
+            "window.GDJSZP_DATA = (window.GDJSZP_DATA || []).concat("
+            + json.dumps(chunk, ensure_ascii=False) + ");\n",
+            encoding="utf-8",
+        )
+        chunk_files.append(fname)
+    first_chunk = chunks[0] if chunks else []
+    extra_files = chunk_files[1:]  # 首页 script 里逐个加载这些
     stats = subject_summary()
     total_people = sum(s["total_people"] for s in stats)
     ann_count = db.scalar(
         "SELECT COUNT(*) FROM announcement WHERE relevant=1 AND doc_type='招聘公告' AND COALESCE(published_at,'')>=?",
         (MIN_PUBLISHED,),
     )
-    html = INDEX_TEMPLATE.replace("__DATA__", json.dumps(data, ensure_ascii=False))
+    # index.html 内嵌第一片 + 后台加载其余片；前端脚本改为从 window.GDJSZP_DATA 聚合
+    html = INDEX_TEMPLATE.replace(
+        "__EXTRA_CHUNKS__",
+        "\n".join('<script src="%s"></script>' % f for f in extra_files),
+    )
+    html = html.replace("__DATA__", json.dumps(first_chunk, ensure_ascii=False))
     html = html.replace("__TOTAL__", str(total_people)).replace("__ANNS__", str(ann_count))
+    html = html.replace(
+        "window.GDJSZP_CHUNKS", json.dumps(chunk_files, ensure_ascii=False)
+    )
     (DIST / "index.html").write_text(html, encoding="utf-8")
 
     # 2) 列表/日历页
