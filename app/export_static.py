@@ -163,7 +163,7 @@ INDEX_TEMPLATE = """<!DOCTYPE html>
 <script id="data" type="application/json">__DATA__</script>
 <script>
 (function(){
-  var DATA = JSON.parse(document.getElementById('data').textContent);
+  var DATA = JSON.parse(document.getElementById('data').textContent).filter(function(r){ return r.s; });
   var PER = 30, page = 1, filtered = DATA;
   var $ = function(id){ return document.getElementById(id); };
 

@@ -281,7 +281,7 @@ def _row_to_position(row: Any, mapping: Dict[str, int]) -> List[Dict[str, Any]]:
     if not is_teaching_name:
         if not (edu_school and re.search(r"教学|授课|任教|教师", post_name)):
             return []
-    if not subject and not subject_raw:
+    if not subject:
         return []
 
     stage = ""

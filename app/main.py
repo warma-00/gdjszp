@@ -160,6 +160,9 @@ def build_filters(
 
     # 只要教师相关的招聘公告（博士后、辅导员、行政教辅已在采集时筛除）
     where.append("a.relevant = 1")
+    # 学科为空的岗位不展示（会出现空白学科标签）
+    where.append("p.subject <> ''")
+    where.append("p.subject IS NOT NULL")
     # 只要 2026 下半年起的信息
     where.append("COALESCE(a.published_at,'') >= ?")
     params.append(MIN_PUBLISHED)

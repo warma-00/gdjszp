@@ -17,7 +17,7 @@ subjects:
   - name: 生物
     aliases: [生物, 生物学]
   - name: 政治
-    aliases: [思想政治, 道德与法治, 政治, 品德与社会, 德育]
+    aliases: [思想政治, 道德与法治, 政治, 品德与社会, 德育, 思政]
   - name: 历史
     aliases: [历史, 历史学]
   - name: 地理
@@ -47,8 +47,6 @@ subjects:
     aliases: [信息技术, 信息科技, 计算机教师, 通用技术, 人工智能教育]
   - name: 心理健康
     aliases: [心理健康, 心理学, 心理教师]
-  - name: 幼儿
-    aliases: [学前教育, 幼儿, 幼儿园教师, 保育]
   - name: 特殊教育
     aliases: [特殊教育, 特教]
   - name: 科学
