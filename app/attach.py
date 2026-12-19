@@ -10,8 +10,15 @@ from __future__ import annotations
 
 import hashlib
 import io
+import os
 import pathlib
 import re
+
+# httpx 解析 NO_PROXY 里的 [::1] 会报 InvalidURL，启动时先清掉
+for _k in ("NO_PROXY", "no_proxy"):
+    _v = os.environ.get(_k)
+    if _v and "::1" in _v:
+        os.environ[_k] = ",".join(x for x in _v.split(",") if "::1" not in x)
 from typing import Any, Dict, List, Optional, Tuple
 
 import httpx
@@ -34,7 +41,7 @@ COLUMN_RULES: List[Tuple[str, str]] = [
     ("region", r"考区|工作地点|岗位所在地|所在地|工作地区|地区|城市"),
     ("stage", r"学段|岗位类别|学校类型|层次"),
     ("school", r"招聘单位|选调单位|用人单位|学校名称|单位名称|招聘学校|岗位所在单位"),
-    ("code", r"岗位代码|职位代码|岗位编号|招聘岗位代码"),
+    ("code", r"岗位代码|职位代码|岗位编号|招聘岗位代码|岗位编码"),
     ("post_name", r"岗位名称|职位名称|招聘岗位|岗位职责任务|职责任务|岗位描述"),
     ("duty", r"岗位职责|工作职责|职责描述|职位描述|岗位简介"),
     ("headcount", r"招聘人数|选调人数|人数|计划数|招聘计划|需求人数|名额"),
@@ -194,7 +201,7 @@ def parse_workbook(content: bytes) -> List[Dict[str, Any]]:
 
 
 def rows_from_grid(grid: List[List[Any]]) -> List[Dict[str, Any]]:
-    """把二维数组当作 sheet 处理（给 xlrd 用）。"""
+    """把二维数组当作 sheet 处理（给 xlrd / pdf 用）。"""
     best: Optional[Tuple[int, Dict[str, int]]] = None
     best_hits = 0
     for r_idx, row in enumerate(grid[:HEADER_SCAN_ROWS]):
@@ -212,9 +219,45 @@ def rows_from_grid(grid: List[List[Any]]) -> List[Dict[str, Any]]:
         return []
 
     header_row, mapping = best
+    # 多行表头合并（上一行写 招聘单位/拟聘人数，本行写 岗位名称/学历）
+    if header_row >= 1:
+        extra = _map_header([_norm(c) for c in grid[header_row - 1]])
+        for k, v in extra.items():
+            if k != "major_all" and k not in mapping:
+                mapping[k] = v
+
     out: List[Dict[str, Any]] = []
     for row in grid[header_row + 1 :]:
         out.extend(_row_to_position(row, mapping))
+    return out
+
+
+def parse_pdf(content: bytes) -> List[Dict[str, Any]]:
+    """解析 PDF 岗位表（深圳各区多用 PDF）：逐页抽表格，复用表头识别。"""
+    try:
+        import io
+
+        import pdfplumber
+    except Exception:
+        return []
+
+    out: List[Dict[str, Any]] = []
+    try:
+        with pdfplumber.open(io.BytesIO(content)) as pdf:
+            for page in pdf.pages:
+                try:
+                    tables = page.extract_tables()
+                except Exception:
+                    continue
+                for tbl in tables or []:
+                    if not tbl or len(tbl) < 3:
+                        continue
+                    try:
+                        out.extend(rows_from_grid(tbl))
+                    except Exception:
+                        continue
+    except Exception:
+        return []
     return out
 
 
@@ -313,10 +356,15 @@ def download(client: httpx.Client, url: str) -> Optional[bytes]:
     CACHE.mkdir(parents=True, exist_ok=True)
     key = hashlib.sha256(url.encode()).hexdigest()[:24]
     cached = CACHE / (key + ".bin")
-    if cached.exists() and cached.stat().st_size > 0:
+    if cached.exists() and cached.stat().st_size >= 512:
         return cached.read_bytes()
     try:
         r = client.get(url, timeout=60.0)
+        if r.status_code != 200 or len(r.content) < 512:
+            # 代理返回 502/空内容时，改为直连重试
+            with httpx.Client(trust_env=False, timeout=60.0, follow_redirects=True,
+                              headers=dict(client.headers)) as direct:
+                r = direct.get(url)
         r.raise_for_status()
         data = r.content
         if len(data) < 512:
@@ -329,18 +377,22 @@ def download(client: httpx.Client, url: str) -> Optional[bytes]:
 
 def process_attachment(client: httpx.Client, att: Dict[str, Any]) -> List[Dict[str, Any]]:
     """下载并解析单个附件。返回岗位行（已带 confidence）。"""
-    if att["ftype"] not in ("xlsx", "xls"):
+    ftype = att["ftype"]
+    if ftype not in ("xlsx", "xls", "pdf"):
         return []
     # 非岗位表的附件不解析：专业对照表、参考目录、报名表、承诺书、联系方式…
     # 这些表里也有“专业/学科”字样，误当岗位表会产出学校/人数/学历全空的垃圾行。
     fname = att.get("filename") or ""
-    if re.search(r"对照|参考目录|专业目录|报名表|承诺书|联系方式|问题解答|咨询|汇总|名单|目录|统计表|说明", fname):
+    if re.search(r"对照|参考目录|专业目录|报名表|承诺书|联系方式|问题解答|咨询|汇总|名单|目录|统计表|说明|清单|手册|授权书|材料", fname):
         return []
     data = download(client, att["url"])
     if not data:
         return []
 
-    rows = parse_workbook(data)
+    if ftype == "pdf":
+        rows = parse_pdf(data)
+    else:
+        rows = parse_workbook(data)
     for r in rows:
         r["confidence"] = 0.85 if r["headcount"] else 0.6
     return rows

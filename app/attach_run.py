@@ -49,7 +49,7 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     db.init_db()
 
-    where = ["a.ftype IN ('xlsx','xls')"]
+    where = ["a.ftype IN ('xlsx','xls','pdf')"]
     params: List[Any] = []
     # 只解析真正的招聘公告。拟聘公示/成绩公告的附件是人员名单（含身份证号），
     # 既不是岗位表，也不应该入库。
@@ -136,7 +136,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             """DELETE FROM position
                WHERE confidence <= 0.5
                  AND announcement_id IN (
-                   SELECT DISTINCT announcement_id FROM attachment WHERE ftype IN ('xls','xlsx')
+                   SELECT DISTINCT announcement_id FROM attachment WHERE ftype IN ('xls','xlsx','pdf')
                  )"""
         )
         conn.commit()
