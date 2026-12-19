@@ -1,6 +1,8 @@
 name: Update data and deploy GitHub Pages
 
 on:
+  push:
+    branches: [main]
   # 每隔一天跑一次（UTC 01:07 = 北京时间 09:07）
   schedule:
     - cron: "7 1 */2 * *"
