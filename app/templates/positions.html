@@ -34,7 +34,7 @@
   <div class="filters-grid">
     <div>
       <div class="field-label">城市</div>
-      <select class="select" name="region">
+      <select class="select" name="region" onchange="this.form.submit()">
         <option value="">全部城市</option>
         {% for r in regions %}
           <option value="{{ r }}" {{ 'selected' if f.region==r }}>{{ r }}</option>
@@ -43,7 +43,7 @@
     </div>
     <div>
       <div class="field-label">学段</div>
-      <select class="select" name="stage">
+      <select class="select" name="stage" onchange="this.form.submit()">
         <option value="">全部学段</option>
         {% for st in stages %}
           <option value="{{ st }}" {{ 'selected' if f.stage==st }}>{{ st }}</option>
@@ -52,7 +52,7 @@
     </div>
     <div>
       <div class="field-label">编制属性</div>
-      <select class="select" name="est">
+      <select class="select" name="est" onchange="this.form.submit()">
         <option value="">全部属性</option>
         <option value="1" {{ 'selected' if f.est=='1' }}>事业编制</option>
         <option value="0" {{ 'selected' if f.est=='0' }}>非编 / 合同制</option>
@@ -60,7 +60,7 @@
     </div>
     <div>
       <div class="field-label">状态</div>
-      <select class="select" name="status">
+      <select class="select" name="status" onchange="this.form.submit()">
         <option value="" {{ 'selected' if not f.status }}>全部状态（默认）</option>
         <option value="open" {{ 'selected' if f.status=='open' }}>在招（可报名）</option>
         <option value="closed" {{ 'selected' if f.status=='closed' }}>已截止</option>

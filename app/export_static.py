@@ -191,11 +191,16 @@ INDEX_TEMPLATE = """<!DOCTYPE html>
     $('subjCounts').style.display = curSubject ? 'none' : '';
   }
 
-  // 城市 / 学段下拉
+  // 城市 / 学段下拉（广东省不是城市，不放进城市选项）
   var regions = {}, stages = {};
-  DATA.forEach(function(r){ if(r.rg) regions[r.rg]=1; if(r.st) stages[r.st]=1; });
+  DATA.forEach(function(r){ if(r.rg && r.rg !== '广东省') regions[r.rg]=1; if(r.st) stages[r.st]=1; });
   Object.keys(regions).sort().forEach(function(x){ $('region').insertAdjacentHTML('beforeend','<option>'+esc(x)+'</option>'); });
   Object.keys(stages).sort().forEach(function(x){ $('stage').insertAdjacentHTML('beforeend','<option>'+esc(x)+'</option>'); });
+
+  // 下拉框一变就立即筛选，不用再点“应用筛选”
+  ['region','stage','est','status'].forEach(function(id){ $(id).addEventListener('change', apply); });
+  var qTimer = null;
+  $('q').addEventListener('input', function(){ clearTimeout(qTimer); qTimer = setTimeout(apply, 200); });
 
   function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
