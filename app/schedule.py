@@ -56,6 +56,46 @@ def run_round() -> Dict[str, Any]:
         except Exception as e:  # noqa: BLE001
             result["attachments"] = "failed: %s" % e
 
+        # 补生成转载源岗位：标题里写清了学科的招聘，生成岗位行（标低置信度）
+        try:
+            import re as _re
+
+            from . import subject as _subj
+
+            with db.connect() as conn:
+                _rows = conn.execute(
+                    """SELECT a.id, a.title FROM announcement a
+                       WHERE a.source_id IN ('offcn_jszp','huatu_jsks') AND a.relevant=1
+                         AND a.doc_type='招聘公告'
+                         AND NOT EXISTS (SELECT 1 FROM position p WHERE p.announcement_id=a.id)"""
+                ).fetchall()
+                _n = 0
+                for _a in _rows:
+                    _t = _a["title"] or ""
+                    if not _re.search(r"教师|老师|教员|任教", _t):
+                        continue
+                    _subs = _subj.detect_subjects(_t)
+                    if not _subs:
+                        continue
+                    _stage = _subj.detect_stage(_t)
+                    _m = _re.search(r"(\d+)\s*人", _t)
+                    _hc = int(_m.group(1)) if _m else None
+                    for _s in _subs:
+                        conn.execute(
+                            """INSERT INTO position (announcement_id, subject, stage, school,
+                                headcount, education, major, age, cert, note, confidence)
+                               VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
+                            (_a["id"], _s, _stage, "",
+                             _hc if len(_subs) == 1 else None,
+                             "", "", "", "",
+                             "转载信息，人数与要求请核对官方原文", 0.4),
+                        )
+                        _n += 1
+                conn.commit()
+                result["aggregator_backfill"] = _n
+        except Exception as e:  # noqa: BLE001
+            result["aggregator_backfill"] = "failed: %s" % e
+
         result["ok"] = True
     except Exception as e:  # noqa: BLE001
         result["ok"] = False

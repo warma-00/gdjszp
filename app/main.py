@@ -281,6 +281,10 @@ def page_index(
           AND a.source_id <> 'xiaohongshu'
           AND NOT EXISTS (SELECT 1 FROM position p WHERE p.announcement_id=a.id)
           AND COALESCE(a.published_at,'') >= '2026-07-01'
+          AND a.title NOT LIKE '%博士%' AND a.title NOT LIKE '%高层次%'
+          AND a.title NOT LIKE '%临聘%' AND a.title NOT LIKE '%合同制%'
+          AND a.title NOT LIKE '%工作人员%' AND a.title NOT LIKE '%教辅%'
+          AND a.title NOT LIKE '%保育员%' AND a.title NOT LIKE '%后勤%'
     """
     unclassified = db.rows(
         """
