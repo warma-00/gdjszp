@@ -21,7 +21,7 @@ import httpx
 import yaml
 from bs4 import BeautifulSoup
 
-from . import db, extract
+from . import db, extract, net
 from . import subject as subj
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -57,7 +57,9 @@ def load_sources() -> List[Dict[str, Any]]:
 
 
 def make_client() -> httpx.Client:
-    return httpx.Client(headers=HEADERS, timeout=30.0, follow_redirects=True)
+    # 有些环境的 NO_PROXY 写法（如 [::1]）会让 httpx 解析代理时抛 InvalidURL，
+    # net.client 会兜底退回直连，别让整轮采集挂掉。
+    return net.client(headers=HEADERS, timeout=30.0, follow_redirects=True)
 
 
 def get_html(client: httpx.Client, url: str) -> str:

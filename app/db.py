@@ -100,6 +100,11 @@ CREATE TABLE IF NOT EXISTS change_log (
   created_at      TEXT
 );
 
+CREATE TABLE IF NOT EXISTS notify_seen (
+  fp          TEXT PRIMARY KEY,
+  created_at  TEXT
+);
+
 CREATE TABLE IF NOT EXISTS crawl_log (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
   source_id   TEXT,

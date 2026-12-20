@@ -96,6 +96,14 @@ def run_round() -> Dict[str, Any]:
         except Exception as e:  # noqa: BLE001
             result["aggregator_backfill"] = "failed: %s" % e
 
+        # 有岗位新出现就推微信（config/notify.yaml 里 enabled=true 才真发）
+        try:
+            from . import notify as _notify
+
+            result["notify"] = _notify.notify_new_positions()
+        except Exception as e:  # noqa: BLE001
+            result["notify"] = {"sent": False, "error": "%s: %s" % (type(e).__name__, e)}
+
         result["ok"] = True
     except Exception as e:  # noqa: BLE001
         result["ok"] = False

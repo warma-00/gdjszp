@@ -3,6 +3,12 @@ __pycache__/
 *.pyc
 *.log
 data/attachments/
+data/gdjszp.db*
 dist/
 _*.png
 _*.jpg
+_wx*.html
+
+# 微信提醒功能：仅本地使用，不上线 GitHub
+app/notify.py
+config/notify.yaml

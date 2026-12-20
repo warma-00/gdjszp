@@ -19,7 +19,7 @@ from typing import Any, Dict, List, Optional
 
 import httpx
 
-from . import attach, db
+from . import attach, db, net
 
 DELAY = 1.0
 
@@ -81,7 +81,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     total_rows = 0
     ok_ann = 0
 
-    with httpx.Client(headers={"User-Agent": attach.UA}, follow_redirects=True) as client:
+    with net.client(headers={"User-Agent": attach.UA}, follow_redirects=True) as client:
         for ann_id, items in by_ann.items():
             merged: List[Dict[str, Any]] = []
             seen = set()

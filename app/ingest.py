@@ -23,7 +23,7 @@ from typing import Any, Dict, List, Optional
 
 import httpx
 
-from . import db, extract
+from . import db, extract, net
 from . import subject as subj
 
 SOURCE_ID = "xiaohongshu"
@@ -232,7 +232,7 @@ def ingest(raw_input: str, pasted_text: str = "") -> Dict[str, Any]:
     warn = ""
 
     if url:
-        with httpx.Client(headers={"User-Agent": UA}, follow_redirects=True) as client:
+        with net.client(headers={"User-Agent": UA}, follow_redirects=True) as client:
             real = resolve_shortlink(client, url)
             got = fetch_note(client, real)
             url = real
