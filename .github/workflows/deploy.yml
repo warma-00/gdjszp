@@ -34,6 +34,7 @@ jobs:
 
       - name: Collect new announcements (best effort)
         continue-on-error: true
+        timeout-minutes: 8
         run: |
           python -m app.collector || true
           python -m app.attach_run || true
