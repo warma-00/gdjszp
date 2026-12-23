@@ -152,6 +152,7 @@ INDEX_TEMPLATE = """<!DOCTYPE html>
     <div class="result-line" id="resultLine"></div>
     <div class="job-list" id="list"></div>
     <div class="pager" id="pager"></div>
+    <div id="openBlock">__OPEN_BLOCK__</div>
   </main>
 
   <footer class="footer">
@@ -331,6 +332,53 @@ def main() -> int:
     html = html.replace(
         "window.GDJSZP_CHUNKS", json.dumps(chunk_files, ensure_ascii=False)
     )
+    # “正在报名中”区块：无学科明细但正在报名的教师招聘公告
+    open_rows = db.rows(
+        """
+        SELECT a.id, a.title, a.region, a.headcount, a.url,
+               (SELECT MAX(COALESCE(e.end_date, e.start_date)) FROM exam_event e
+                 WHERE e.announcement_id=a.id AND e.kind='报名') AS apply_end
+        FROM announcement a
+        WHERE a.doc_type='招聘公告' AND a.relevant=1
+          AND a.source_id <> 'xiaohongshu'
+          AND NOT EXISTS (SELECT 1 FROM position p WHERE p.announcement_id=a.id)
+          AND COALESCE(a.published_at,'') >= '2026-07-01'
+          AND a.title NOT LIKE '%博士%' AND a.title NOT LIKE '%高层次%'
+          AND a.title NOT LIKE '%临聘%' AND a.title NOT LIKE '%合同制%'
+          AND a.title NOT LIKE '%工作人员%' AND a.title NOT LIKE '%教辅%'
+          AND (SELECT MAX(COALESCE(e.end_date, e.start_date)) FROM exam_event e
+                 WHERE e.announcement_id=a.id AND e.kind='报名') >= date('now')
+        ORDER BY apply_end ASC
+        LIMIT 10
+        """
+    )
+    open_html = ""
+    if open_rows:
+        items = []
+        for r in open_rows:
+            items.append(
+                '<div style="padding:10px 0;border-bottom:1px solid var(--line-2)">'
+                '<div style="font-size:14px;font-weight:600;line-height:1.5">'
+                '<a href="announcement/%d.html" style="color:var(--text)">%s</a></div>'
+                '<div class="small muted" style="margin-top:3px">%s%s%s · '
+                '<a href="%s" target="_blank" rel="noopener">原文 ↗</a></div></div>'
+                % (
+                    r["id"],
+                    r["title"],
+                    (r["region"] or "—"),
+                    (" · 招 %s 人" % r["headcount"]) if r["headcount"] else "",
+                    (" · 截止 %s" % r["apply_end"]) if r["apply_end"] else "",
+                    r["url"] or "#",
+                )
+            )
+        open_html = (
+            '<div class="card" style="margin-top:18px">'
+            '<h2 class="card-title">还有 %d 条教师招聘正在报名中</h2>'
+            '<p class="small muted" style="margin:-6px 0 12px">'
+            '这些公告正在招教师，未列明具体学科（转载未附岗位表），点开看原文。'
+            '</p>%s</div>' % (len(open_rows), "".join(items))
+        )
+    html = html.replace("__OPEN_BLOCK__", open_html)
     (DIST / "index.html").write_text(html, encoding="utf-8")
 
     # 2) 列表/日历页
