@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5c7d70">
+<title>广东教师招聘 · 岗位速查</title>
+<link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+<div class="app">
+  <header class="hero">
+    <div class="hero-inner">
+      <h1><span class="logo">粤</span>广东教师招聘 · 岗位速查</h1>
+      <p>按学科、城市、学段筛选教师岗位，点开卡片查看详情。收录广东全省中小学、幼儿园、中职及高校的<strong>教师岗位</strong>（全学科），博士后、辅导员、行政教辅已全部筛除。只展示 2026 年下半年起的公告，已截止岗位仅作留存查阅，报名以原始公告为准。</p>
+      <div class="hero-pill">岗位 7 · 公告 53</div>
+      <nav class="hero-nav">
+        <a href="index.html" class="on">岗位</a>
+        <a href="announcements.html">公告</a>
+        <a href="calendar.html">日历</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="theme-bar" aria-label="切换配色">
+    <span class="tb-label">配色</span>
+    <button type="button" class="tdot" data-theme="green" title="雾绿"></button>
+    <button type="button" class="tdot" data-theme="blue" title="雾蓝"></button>
+    <button type="button" class="tdot" data-theme="violet" title="藕紫"></button>
+    <button type="button" class="tdot" data-theme="orange" title="陶土"></button>
+    <button type="button" class="tdot" data-theme="rose" title="豆沙"></button>
+    <button type="button" class="tdot" data-theme="slate" title="燕麦"></button>
+  </div>
+
+  <main class="container">
+    <div class="card">
+      <h2 class="card-title">筛选条件</h2>
+      <input class="search" type="text" id="q" placeholder="搜索单位 / 专业 / 岗位关键词">
+      <div class="field-label">学科方向</div>
+      <div class="chips" id="subjChips"></div>
+      <div class="subj-counts" id="subjCounts"></div>
+      <div class="filters-grid">
+        <div>
+          <div class="field-label">城市</div>
+          <select class="select" id="region"><option value="">全部城市</option></select>
+        </div>
+        <div>
+          <div class="field-label">学段</div>
+          <select class="select" id="stage"><option value="">全部学段</option></select>
+        </div>
+        <div>
+          <div class="field-label">编制属性</div>
+          <select class="select" id="est">
+            <option value="">全部属性</option>
+            <option value="1">事业编制</option>
+            <option value="0">非编 / 合同制</option>
+          </select>
+        </div>
+        <div>
+          <div class="field-label">状态</div>
+          <select class="select" id="status">
+            <option value="">全部状态（默认）</option>
+            <option value="open">在招（可报名）</option>
+            <option value="closed">已截止</option>
+          </select>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-reset" type="button" id="applyBtn">应用筛选</button>
+        <button class="btn-reset" type="button" id="resetBtn">重置筛选</button>
+      </div>
+    </div>
+
+    <div class="result-line" id="resultLine"></div>
+    <div class="job-list" id="list"></div>
+    <div class="pager" id="pager"></div>
+    <div id="openBlock"><div class="card" style="margin-top:18px"><h2 class="card-title">还有 10 条教师招聘正在报名中</h2><p class="small muted" style="margin:-6px 0 12px">这些公告正在招教师，未列明具体学科（转载未附岗位表），点开看原文。</p><div style="padding:10px 0;border-bottom:1px solid var(--line-2)"><div style="font-size:14px;font-weight:600;line-height:1.5"><a href="announcement/23.html" style="color:var(--text)">2027-2028学年广东佛山市南海区教育系统面向毕业生招聘教师152人公告（第一批，编制）</a></div><div class="small muted" style="margin-top:3px">佛山市 · 招 152 人 · 截止 2026-12-24 · <a href="https://gd.offcn.com/html/2026/12/475339.html" target="_blank" rel="noopener">原文 ↗</a></div></div><div style="padding:10px 0;border-bottom:1px solid var(--line-2)"><div style="font-size:14px;font-weight:600;line-height:1.5"><a href="announcement/41.html" style="color:var(--text)">2026年12月广东深圳市第二高级中学面向2027年应届毕业生招聘教师38人公告（编制）</a></div><div class="small muted" style="margin-top:3px">深圳市 · 招 38 人 · 截止 2026-12-25 · <a href="https://gd.offcn.com/html/2026/12/475419.html" target="_blank" rel="noopener">原文 ↗</a></div></div><div style="padding:10px 0;border-bottom:1px solid var(--line-2)"><div style="font-size:14px;font-weight:600;line-height:1.5"><a href="announcement/42.html" style="color:var(--text)">2026年12月广东深圳创新高级中学面向2027年应届毕业生招聘教师65人公告（编制）</a></div><div class="small muted" style="margin-top:3px">深圳市 · 招 65 人 · 截止 2026-12-25 · <a href="https://gd.offcn.com/html/2026/12/475418.html" target="_blank" rel="noopener">原文 ↗</a></div></div><div style="padding:10px 0;border-bottom:1px solid var(--line-2)"><div style="font-size:14px;font-weight:600;line-height:1.5"><a href="announcement/46.html" style="color:var(--text)">2026年12月广东深圳益新中学面向2027年应届毕业生招聘教师55人公告（编制）</a></div><div class="small muted" style="margin-top:3px">深圳市 · 招 55 人 · 截止 2026-12-25 · <a href="https://gd.offcn.com/html/2026/12/475406.html" target="_blank" rel="noopener">原文 ↗</a></div></div><div style="padding:10px 0;border-bottom:1px solid var(--line-2)"><div style="font-size:14px;font-weight:600;line-height:1.5"><a href="announcement/45.html" style="color:var(--text)">2026年12月广东深圳市高级中学高中园面向2027年应届毕业生招聘教师4人公告（编制）</a></div><div class="small muted" style="margin-top:3px">深圳市 · 招 4 人 · 截止 2026-12-30 · <a href="https://gd.offcn.com/html/2026/12/475415.html" target="_blank" rel="noopener">原文 ↗</a></div></div><div style="padding:10px 0;border-bottom:1px solid var(--line-2)"><div style="font-size:14px;font-weight:600;line-height:1.5"><a href="announcement/44.html" style="color:var(--text)">2026年12月广东实验中学深圳学校面向2027年应届毕业生招聘教师16人公告（编制）</a></div><div class="small muted" style="margin-top:3px">深圳市 · 招 16 人 · 截止 2026-12-31 · <a href="https://gd.offcn.com/html/2026/12/475416.html" target="_blank" rel="noopener">原文 ↗</a></div></div><div style="padding:10px 0;border-bottom:1px solid var(--line-2)"><div style="font-size:14px;font-weight:600;line-height:1.5"><a href="announcement/75.html" style="color:var(--text)">2027上半年广东职业技术学院非事业编制教师招聘公告</a></div><div class="small muted" style="margin-top:3px">广东省 · 截止 2026-12-31 · <a href="https://gd.offcn.com/html/2026/12/474986.html" target="_blank" rel="noopener">原文 ↗</a></div></div><div style="padding:10px 0;border-bottom:1px solid var(--line-2)"><div style="font-size:14px;font-weight:600;line-height:1.5"><a href="announcement/49.html" style="color:var(--text)">2027广东佛山市教育局招聘教师14人公告（第一批，编制）</a></div><div class="small muted" style="margin-top:3px">佛山市 · 招 14 人 · 截止 2027-01-03 · <a href="https://gd.offcn.com/html/2026/12/475340.html" target="_blank" rel="noopener">原文 ↗</a></div></div><div style="padding:10px 0;border-bottom:1px solid var(--line-2)"><div style="font-size:14px;font-weight:600;line-height:1.5"><a href="announcement/56.html" style="color:var(--text)">2026广东珠海城市职业技术学院招聘事业编制教师18人公告</a></div><div class="small muted" style="margin-top:3px">珠海市 · 招 18 人 · 截止 2027-01-03 · <a href="https://gd.offcn.com/html/2026/12/475160.html" target="_blank" rel="noopener">原文 ↗</a></div></div><div style="padding:10px 0;border-bottom:1px solid var(--line-2)"><div style="font-size:14px;font-weight:600;line-height:1.5"><a href="announcement/24.html" style="color:var(--text)">2027广东佛山市顺德区教育系统面向毕业生招聘教师157人公告（第一批，编制）</a></div><div class="small muted" style="margin-top:3px">佛山市 · 招 157 人 · 截止 2027-01-04 · <a href="https://gd.offcn.com/html/2026/12/475338.html" target="_blank" rel="noopener">原文 ↗</a></div></div></div></div>
+  </main>
+
+  <footer class="footer">
+    数据来自广东省人社厅及各市教育局公开发布的招聘公告，机器自动抽取，<strong>可能存在误差，请以官方原文为准</strong>。<br>
+    每隔一天更新一次 · 仅用于个人备考信息汇总
+  </footer>
+</div>
+
+<script id="data" type="application/json">[{"id": 2, "s": "历史", "st": "初中", "sch": "2026广东深圳市宝安区冠群实验学校诚聘初中数学、历史教师2人公告", "hc": null, "rg": "深圳市", "edu": "", "mj": "", "ae": "", "est": null, "src": "offcn_jszp", "t": "2026广东深圳市宝安区冠群实验学校诚聘初中数学、历史教师2人公告", "u": "https://gd.offcn.com/html/2026/12/475319.html", "n": "转载信息，人数与要求请核对官方原文"}, {"id": 1, "s": "数学", "st": "初中", "sch": "2026广东深圳市宝安区冠群实验学校诚聘初中数学、历史教师2人公告", "hc": null, "rg": "深圳市", "edu": "", "mj": "", "ae": "", "est": null, "src": "offcn_jszp", "t": "2026广东深圳市宝安区冠群实验学校诚聘初中数学、历史教师2人公告", "u": "https://gd.offcn.com/html/2026/12/475319.html", "n": "转载信息，人数与要求请核对官方原文"}, {"id": 5, "s": "地理", "st": "小学", "sch": "2026广东深圳市南方科技大学教育集团（南山）附属实验学校招聘初中地理、小学语文、小学英语教师公告", "hc": null, "rg": "深圳市", "edu": "", "mj": "", "ae": "", "est": null, "src": "offcn_jszp", "t": "2026广东深圳市南方科技大学教育集团（南山）附属实验学校招聘初中地理、小学语文、小学英语教师公告", "u": "https://gd.offcn.com/html/2026/12/475235.html", "n": "转载信息，人数与要求请核对官方原文"}, {"id": 4, "s": "英语", "st": "小学", "sch": "2026广东深圳市南方科技大学教育集团（南山）附属实验学校招聘初中地理、小学语文、小学英语教师公告", "hc": null, "rg": "深圳市", "edu": "", "mj": "", "ae": "", "est": null, "src": "offcn_jszp", "t": "2026广东深圳市南方科技大学教育集团（南山）附属实验学校招聘初中地理、小学语文、小学英语教师公告", "u": "https://gd.offcn.com/html/2026/12/475235.html", "n": "转载信息，人数与要求请核对官方原文"}, {"id": 3, "s": "语文", "st": "小学", "sch": "2026广东深圳市南方科技大学教育集团（南山）附属实验学校招聘初中地理、小学语文、小学英语教师公告", "hc": null, "rg": "深圳市", "edu": "", "mj": "", "ae": "", "est": null, "src": "offcn_jszp", "t": "2026广东深圳市南方科技大学教育集团（南山）附属实验学校招聘初中地理、小学语文、小学英语教师公告", "u": "https://gd.offcn.com/html/2026/12/475235.html", "n": "转载信息，人数与要求请核对官方原文"}, {"id": 6, "s": "历史", "st": "初中", "sch": "2027春季广东广州市天河区同仁实验学校学期教师招聘初中历史、道法教师2人公告", "hc": 2, "rg": "广州市", "edu": "", "mj": "", "ae": "", "est": null, "src": "offcn_jszp", "t": "2027春季广东广州市天河区同仁实验学校学期教师招聘初中历史、道法教师2人公告", "u": "https://gd.offcn.com/html/2026/12/475208.html", "n": "转载信息，人数与要求请核对官方原文"}, {"id": 7, "s": "数学", "st": "初中", "sch": "2026广东深圳市宝安区中英公学高薪诚聘初中数学教师公告", "hc": null, "rg": "深圳市", "edu": "", "mj": "", "ae": "", "est": null, "src": "offcn_jszp", "t": "2026广东深圳市宝安区中英公学高薪诚聘初中数学教师公告", "u": "https://gd.offcn.com/html/2026/12/475120.html", "n": "转载信息，人数与要求请核对官方原文"}, {"id": 8, "s": "数学", "st": "初中", "sch": "2026广东广州市天河区棠福学校招聘初中数学教师公告", "hc": null, "rg": "广州市", "edu": "", "mj": "", "ae": "", "est": null, "src": "offcn_jszp", "t": "2026广东广州市天河区棠福学校招聘初中数学教师公告", "u": "https://gd.offcn.com/html/2026/12/474912.html", "n": "转载信息，人数与要求请核对官方原文"}, {"id": 10, "s": "历史", "st": "初中", "sch": "2026广东深圳市宝安区冠群实验学校招聘初中数学、历史教师2人公告", "hc": null, "rg": "深圳市", "edu": "", "mj": "", "ae": "", "est": null, "src": "offcn_jszp", "t": "2026广东深圳市宝安区冠群实验学校招聘初中数学、历史教师2人公告", "u": "https://gd.offcn.com/html/2026/11/474599.html", "n": "转载信息，人数与要求请核对官方原文"}, {"id": 9, "s": "数学", "st": "初中", "sch": "2026广东深圳市宝安区冠群实验学校招聘初中数学、历史教师2人公告", "hc": null, "rg": "深圳市", "edu": "", "mj": "", "ae": "", "est": null, "src": "offcn_jszp", "t": "2026广东深圳市宝安区冠群实验学校招聘初中数学、历史教师2人公告", "u": "https://gd.offcn.com/html/2026/11/474599.html", "n": "转载信息，人数与要求请核对官方原文"}, {"id": 11, "s": "英语", "st": "小学", "sch": "2026秋季广东深圳市福民学校招聘小学英语教师1人公告", "hc": 1, "rg": "深圳市", "edu": "", "mj": "", "ae": "", "est": null, "src": "offcn_jszp", "t": "2026秋季广东深圳市福民学校招聘小学英语教师1人公告", "u": "https://gd.offcn.com/html/2026/11/474595.html", "n": "转载信息，人数与要求请核对官方原文"}, {"id": 12, "s": "体育", "st": "小学", "sch": "2026年11月广东广州市天河区体育东路小学兴国学校招聘编外聘用制专任教师1人公告", "hc": 1, "rg": "广州市", "edu": "", "mj": "", "ae": "", "est": null, "src": "offcn_jszp", "t": "2026年11月广东广州市天河区体育东路小学兴国学校招聘编外聘用制专任教师1人公告", "u": "https://gd.offcn.com/html/2026/11/474478.html", "n": "转载信息，人数与要求请核对官方原文"}, {"id": 13, "s": "语文", "st": "高中", "sch": "2026广东深圳市南头中学招聘高中语文教师2人公告", "hc": 2, "rg": "深圳市", "edu": "", "mj": "", "ae": "2026-12-01", "est": null, "src": "offcn_jszp", "t": "2026广东深圳市南头中学招聘高中语文教师2人公告", "u": "https://gd.offcn.com/html/2026/11/474452.html", "n": "转载信息，人数与要求请核对官方原文"}, {"id": 14, "s": "语文", "st": "", "sch": "2026广东深圳市蛇口育才教育集团育才二中招聘语文教师1人公告", "hc": 1, "rg": "深圳市", "edu": "", "mj": "", "ae": "", "est": null, "src": "offcn_jszp", "t": "2026广东深圳市蛇口育才教育集团育才二中招聘语文教师1人公告", "u": "https://gd.offcn.com/html/2026/11/474162.html", "n": "转载信息，人数与要求请核对官方原文"}]</script>
+
+<script>
+(function(){
+  // 数据分片合并：先取内嵌的第一片，再合并后台加载的各片
+  var DATA = (window.GDJSZP_DATA || []).slice();
+  DATA = DATA.concat(JSON.parse(document.getElementById('data').textContent)).filter(function(r){ return r.s; });
+  var PER = 30, page = 1, filtered = DATA;
+  var $ = function(id){ return document.getElementById(id); };
+
+  function todayStr(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+  function daysLeft(s){ if(!s) return null; var t=new Date(s+'T00:00:00'), n=new Date(todayStr()+'T00:00:00'); return Math.round((t-n)/86400000); }
+
+  // 学科选项
+  var subjects = [], counts = {};
+  DATA.forEach(function(r){ if(!counts[r.s]){ counts[r.s]=0; subjects.push(r.s);} counts[r.s]+=(r.hc||0); });
+  subjects.sort(function(a,b){ return counts[b]-counts[a]; });
+
+  var curSubject = '';
+  function renderChips(){
+    var h = '<a class="chip-btn ' + (curSubject===''?'on':'') + '" data-s="">全部</a>';
+    subjects.forEach(function(s){
+      h += '<a class="chip-btn ' + (curSubject===s?'on':'') + '" data-s="'+esc(s)+'">'+esc(s)+'</a>';
+    });
+    $('subjChips').innerHTML = h;
+    $('subjChips').querySelectorAll('.chip-btn').forEach(function(a){
+      a.addEventListener('click', function(){ curSubject = a.getAttribute('data-s'); renderChips(); apply(); });
+    });
+    var c = '<span class="sc-label">各科人数</span>';
+    subjects.forEach(function(s){ c += '<span class="sc">'+esc(s)+'<b>'+counts[s]+'</b></span>'; });
+    $('subjCounts').innerHTML = curSubject ? '' : c;
+    $('subjCounts').style.display = curSubject ? 'none' : '';
+  }
+
+  // 城市 / 学段下拉（广东省不是城市，不放进城市选项）
+  var regions = {}, stages = {};
+  DATA.forEach(function(r){ if(r.rg && r.rg !== '广东省') regions[r.rg]=1; if(r.st) stages[r.st]=1; });
+  Object.keys(regions).sort().forEach(function(x){ $('region').insertAdjacentHTML('beforeend','<option>'+esc(x)+'</option>'); });
+  Object.keys(stages).sort().forEach(function(x){ $('stage').insertAdjacentHTML('beforeend','<option>'+esc(x)+'</option>'); });
+
+  // 下拉框一变就立即筛选，不用再点“应用筛选”
+  ['region','stage','est','status'].forEach(function(id){ $(id).addEventListener('change', apply); });
+  var qTimer = null;
+  $('q').addEventListener('input', function(){ clearTimeout(qTimer); qTimer = setTimeout(apply, 200); });
+
+  function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  function apply(){
+    var q = $('q').value.trim().toLowerCase();
+    var rg = $('region').value, st = $('stage').value, es = $('est').value, stt = $('status').value;
+    filtered = DATA.filter(function(r){
+      if(curSubject && r.s !== curSubject) return false;
+      if(rg && r.rg !== rg) return false;
+      if(st && r.st !== st) return false;
+      if(es==='1' && r.est!==1) return false;
+      if(es==='0' && r.est!==0) return false;
+      if(stt){ var d = daysLeft(r.ae); var open = (d===null || d>=0); if(stt==='open' && !open) return false; if(stt==='closed' && open) return false; }
+      if(q && (r.sch+' '+r.t+' '+r.mj+' '+r.n+' '+r.edu).toLowerCase().indexOf(q)<0) return false;
+      return true;
+    });
+    page = 1;
+    render();
+  }
+
+  function render(){
+    var total = filtered.length, pages = Math.max(1, Math.ceil(total/PER));
+    if(page > pages) page = pages;
+    var slice = filtered.slice((page-1)*PER, page*PER);
+    var people = 0; filtered.forEach(function(r){ people += (r.hc || 0); });
+    var line = '共 <b>'+total+'</b> 个岗位 · <b>'+people+'</b> 人';
+    if(curSubject) line += ' · '+esc(curSubject);
+    $('resultLine').innerHTML = line;
+    if(!total){ $('list').innerHTML = '<div class="empty">没有符合条件的岗位<br><span class="small">试试切换学科或重置筛选</span></div>'; $('pager').innerHTML=''; return; }
+    var h = '';
+    slice.forEach(function(r){
+      var d = daysLeft(r.ae), closed = (d!==null && d<0);
+      var chips = '';
+      if(r.ae){
+        if(closed) chips += '<span class="chip">已截止 · 原截止 '+r.ae+'</span>';
+        else if(d!==null && d<=3) chips += '<span class="chip red">截止：'+r.ae+' · 临近</span>';
+        else chips += '<span class="chip green">截止：'+r.ae+'</span>';
+      } else chips += '<span class="chip gray">截止：以官方公告为准</span>';
+      if(r.rg) chips += '<span class="chip">'+esc(r.rg)+'</span>';
+      if(r.est===1) chips += '<span class="chip">事业编制</span>';
+      else if(r.est===0) chips += '<span class="chip">合同制 / 非编</span>';
+      if(r.src==='offcn_jszp'||r.src==='huatu_jsks') chips += '<span class="chip gray">转载</span>';
+      var sub = (r.st||'') + r.s + '教师' + (r.hc ? ' '+r.hc+'名' : '') + (r.edu ? ' · '+esc(r.edu) : '');
+      h += '<a class="job-card'+(closed?' over':'')+'" href="position/'+r.id+'.html">'
+         + '<div class="job-head"><div class="job-title">'+esc(r.sch)+'</div><span class="tag-subject">'+esc(r.s)+'</span></div>'
+         + '<p class="job-sub">'+sub+'</p><div class="job-chips">'+chips+'</div></a>';
+    });
+    $('list').innerHTML = h;
+    var p = '';
+    if(pages>1){
+      if(page>1) p += '<a class="btn ghost" href="javascript:void 0" data-p="'+(page-1)+'">上一页</a>';
+      p += '<span>'+page+' / '+pages+'</span>';
+      if(page<pages) p += '<a class="btn ghost" href="javascript:void 0" data-p="'+(page+1)+'">下一页</a>';
+    }
+    $('pager').innerHTML = p;
+    $('pager').querySelectorAll('[data-p]').forEach(function(a){
+      a.addEventListener('click', function(){ page = parseInt(a.getAttribute('data-p'),10); render(); window.scrollTo(0,0); });
+    });
+  }
+
+  $('applyBtn').addEventListener('click', apply);
+  $('q').addEventListener('keydown', function(e){ if(e.key==='Enter') apply(); });
+  $('resetBtn').addEventListener('click', function(){ curSubject=''; $('q').value=''; $('region').value=''; $('stage').value=''; $('est').value=''; $('status').value=''; renderChips(); apply(); });
+
+  renderChips();
+  apply();
+})();
+
+// 配色
+(function(){
+  var KEY='gdjszp-theme', root=document.documentElement;
+  var saved=localStorage.getItem(KEY); if(saved) root.setAttribute('data-theme', saved);
+  function mark(){ var cur=root.getAttribute('data-theme')||'green'; document.querySelectorAll('.tdot').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-theme')===cur); }); }
+  document.querySelectorAll('.tdot').forEach(function(b){ b.addEventListener('click', function(){ var t=b.getAttribute('data-theme'); if(t==='green') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', t); localStorage.setItem(KEY, t); mark(); }); });
+  mark();
+})();
+</script>
+</body>
+</html>

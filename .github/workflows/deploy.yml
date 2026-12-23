@@ -32,9 +32,12 @@ jobs:
           python -m pip install --upgrade pip
           pip install fastapi uvicorn httpx beautifulsoup4 lxml pyyaml jinja2 apscheduler openpyxl xlrd pdfplumber
 
+      - name: Restore database snapshot
+        run: gunzip -c data/seed.db.gz > data/gdjszp.db
+
       - name: Collect new announcements (best effort)
         continue-on-error: true
-        timeout-minutes: 8
+        timeout-minutes: 6
         run: |
           python -m app.collector || true
           python -m app.attach_run || true
