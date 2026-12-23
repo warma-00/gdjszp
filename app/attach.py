@@ -41,7 +41,7 @@ COLUMN_RULES: List[Tuple[str, str]] = [
     ("region", r"考区|工作地点|岗位所在地|所在地|工作地区|地区|城市"),
     ("stage", r"学段|岗位类别|学校类型|层次"),
     ("school", r"招聘单位|选调单位|用人单位|学校名称|单位名称|招聘学校|岗位所在单位"),
-    ("code", r"岗位代码|职位代码|岗位编号|招聘岗位代码|岗位编码"),
+    ("code", r"岗位代码|职位代码|岗位编号|招聘岗位代码|岗位编码|岗位序号"),
     ("post_name", r"岗位名称|职位名称|招聘岗位|岗位职责任务|职责任务|岗位描述"),
     ("duty", r"岗位职责|工作职责|职责描述|职位描述|岗位简介"),
     ("headcount", r"招聘人数|选调人数|人数|计划数|招聘计划|需求人数|名额"),
@@ -155,7 +155,15 @@ def rows_from_sheet(ws: Any) -> List[Dict[str, Any]]:
     header_row, mapping = found
 
     out: List[Dict[str, Any]] = []
+    _last_school = None
     for row in ws.iter_rows(min_row=header_row + 1, values_only=True):
+        # 合并单元格只有第一行有值，学校列向下填充
+        if mapping.get("school") is not None and mapping["school"] < len(row):
+            row = list(row)
+            if _norm(row[mapping["school"]]):
+                _last_school = row[mapping["school"]]
+            elif _last_school:
+                row[mapping["school"]] = _last_school
         out.extend(_row_to_position(row, mapping))
     return out
 
@@ -227,7 +235,14 @@ def rows_from_grid(grid: List[List[Any]]) -> List[Dict[str, Any]]:
                 mapping[k] = v
 
     out: List[Dict[str, Any]] = []
+    _last_school = None
     for row in grid[header_row + 1 :]:
+        if mapping.get("school") is not None and mapping["school"] < len(row):
+            row = list(row)
+            if _norm(row[mapping["school"]]):
+                _last_school = row[mapping["school"]]
+            elif _last_school:
+                row[mapping["school"]] = _last_school
         out.extend(_row_to_position(row, mapping))
     return out
 
@@ -307,6 +322,10 @@ def _row_to_position(row: Any, mapping: Dict[str, int]) -> List[Dict[str, Any]]:
             subject = hits[0]
             break
 
+    # 中职专业岗位（如“中职工业机器人”）归入“中职专业课”
+    if not subject and post_name.startswith("中职"):
+        subject = "中职专业课"
+
     # 只保留教学岗。
     # 两种情形算教学岗：
     #   1) 岗位名称/职责里明确写“教师/教研/专任…”；
@@ -321,11 +340,6 @@ def _row_to_position(row: Any, mapping: Dict[str, int]) -> List[Dict[str, Any]]:
     if ADMIN_POST.search(post_name) and not re.search(r"教师|任教", post_name):
         return []
     edu_school = bool(re.search(r"学校|幼儿园|中学|小学|学院|大学|教育局|教育研究院|少年宫", school))
-    if not is_teaching_name:
-        if not (edu_school and re.search(r"教学|授课|任教|教师", post_name)):
-            return []
-    if not subject:
-        return []
 
     stage = ""
     stage_raw = cell_text(get("stage"), 40)
@@ -333,6 +347,20 @@ def _row_to_position(row: Any, mapping: Dict[str, int]) -> List[Dict[str, Any]]:
         stage = subj.detect_stage(stage_raw)
     if not stage:
         stage = subj.detect_stage(post_name + " " + school + " " + subject_raw + " " + duty)
+
+    # 职业教育专业岗（如“大数据技术教师”“模具设计与制造教师”）归入中职专业课
+    if not subject and is_teaching_name and (
+        stage in ("中职", "高校") or "职业" in school or "技师" in school or "开放大学" in school
+    ):
+        subject = "中职专业课"
+
+    if not subject:
+        return []
+
+    if not is_teaching_name:
+        # 学校单位 + 岗位名带学段学科（如“高中数学”）也算教学岗
+        if not (edu_school and (re.search(r"教学|授课|任教|教师", post_name) or stage)):
+            return []
 
     return [
         {
