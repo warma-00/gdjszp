@@ -468,6 +468,26 @@ EDU_STRONG = re.compile(
     r"学校|中学|小学|幼儿园|学院|大学|教育局|教育厅|教育体育局|教育研究院|少年宫"
 )
 
+# 广东相关词（标题里出现任意一个就算广东）
+GD_HINTS = re.compile(
+    r"广东|广州|深圳|珠海|汕头|佛山|韶关|湛江|肇庆|江门|茂名|惠州|梅州|汕尾|河源|阳江|清远|东莞|中山|潮州|揭阳|云浮|粤"
+)
+# 其他省份（转载站是全国站，会混进外省公告）
+OTHER_PROV = re.compile(
+    r"山东|北京|上海|天津|重庆|河北|山西|辽宁|吉林|黑龙江|江苏|浙江|安徽|福建|江西|"
+    r"河南|湖北|湖南|广西|海南|四川|贵州|云南|陕西|甘肃|青海|宁夏|新疆|西藏|内蒙古"
+)
+
+
+def is_guangdong(title: str) -> bool:
+    """标题是不是广东的公告。外省公告（如山东）返回 False。"""
+    t = title or ""
+    if GD_HINTS.search(t):
+        return True
+    if OTHER_PROV.search(t):
+        return False
+    return True
+
 
 def is_teacher_related(title: str, body_head: str = "") -> bool:
     t = title or ""

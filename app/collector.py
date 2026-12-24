@@ -261,6 +261,10 @@ def save(conn: Any, src: Dict[str, Any], item: Dict[str, Any], detail: Dict[str,
     title = detail["title"] or item["title"]
     kind = detail.get("category") or "其他"
 
+    # 只要广东的公告（转载站是全国站，会混进山东、湖南等外省招聘）
+    if not extract.is_guangdong(title):
+        return False
+
     # 只入库招聘流程相关的公告。
     # 比赛、评选、课题、招生考试、培训通知这类“其他”公告对备考无用，
     # 抓下来只会把页面堆乱，直接丢弃。
